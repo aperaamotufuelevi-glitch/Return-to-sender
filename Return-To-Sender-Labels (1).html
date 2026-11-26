@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return to Sender Labels</title>
+<style>
+  :root{--ink:#111;--muted:#5b6470;--line:#d6dbe1;--bg:#f3f5f8;--accent:#1f3b63;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--accent);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  header h1{margin:0;font-size:20px;letter-spacing:.3px}
+  header small{opacity:.8}
+  nav{display:flex;gap:6px}
+  nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 16px;border-radius:6px;font-size:14px;cursor:pointer}
+  nav button.on{background:#fff;color:var(--accent);font-weight:bold}
+  main{padding:18px;max-width:1150px;margin:0 auto}
+  .tab{display:none}.tab.on{display:block}
+  .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;flex:1 1 300px;max-width:380px}
+  .panel h2{font-size:15px;margin:0 0 12px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+  label.f{display:block;font-size:12px;font-weight:bold;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+  select,input[type=text]{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff}
+  .btn{display:block;width:100%;padding:12px;margin-top:14px;border:0;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;background:var(--accent);color:#fff}
+  .btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+  .warn{font-size:12px;color:#8a4b00;background:#fff4e0;border:1px solid #f0d3a0;padding:8px;border-radius:6px;margin-top:10px;display:none}
+  .saved{font-size:12px;color:#1b7a3a;margin-top:8px;min-height:16px}
+  .map{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+  .map div{border:1px solid var(--line);border-radius:4px;padding:8px 0;text-align:center;font-size:12px;cursor:pointer;background:#fafbfc}
+  .map div.used{background:#eef0f3;color:#aaa;text-decoration:line-through}
+  .map div.fill{background:var(--accent);color:#fff;font-weight:bold}
+  .preview{flex:2 1 520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto}
+  .preview h2{font-size:15px;margin:0 0 12px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+  .scaler{width:calc(8.5in * var(--s));height:calc(11in * var(--s));margin:0 auto}
+  .scaler .sheet{transform:scale(var(--s));transform-origin:top left;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+  .chk input{width:18px;height:18px}
+  .tips li{margin-bottom:6px}
+
+  /* ===== Sheet: 8.5x11, 2 cols x 5 rows, 4in x 2in labels ===== */
+  .sheet{width:8.5in;height:11in;background:#fff;position:relative;overflow:hidden}
+  .lbl{position:absolute;width:4in;height:2in;overflow:hidden}
+  .lbl.guide{outline:1px dashed #c3c9d1}
+  .lbl.edge{outline:1px solid #000}
+  .lbl.blank{}
+
+  /* Label design */
+  .L{width:100%;height:100%;padding:.13in .16in;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#000}
+  .bar{background:#000;color:#fff;font-weight:900;font-size:22pt;white-space:nowrap;letter-spacing:1.5px;text-align:center;padding:.04in 0;line-height:1.15}
+  .bar.sm{font-size:17pt}
+  .rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;column-gap:.08in;row-gap:.14in;margin-top:.16in;font-size:10.5pt;font-weight:bold}
+  .rows span{display:flex;align-items:center;gap:.07in;white-space:nowrap}
+  .box{display:inline-block;width:.19in;height:.19in;border:2px solid #000;flex:none}
+  .mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .foot{margin-top:auto;border-top:1.5px solid #000;padding-top:.04in;font-size:8.5pt;font-weight:bold;display:flex;justify-content:space-between;letter-spacing:.3px}
+  .big1{font-weight:900;font-size:22pt;white-space:nowrap;text-align:center;letter-spacing:1.5px;line-height:1.1;margin-top:.04in}
+  .rule{border-top:3px solid #000;margin:.07in .2in}
+  .big2{font-weight:900;font-size:15pt;white-space:nowrap;text-align:center;letter-spacing:1px;line-height:1.15}
+  .sub{text-align:center;font-size:9.5pt;font-weight:bold;margin-top:.05in;letter-spacing:.3px}
+
+  @media print{
+    @page{size:8.5in 11in;margin:0}
+    body{background:#fff}
+    header,main>.tab:not(#tabPrint),.panel,.preview h2,#printNotes{display:none!important}
+    main{padding:0;max-width:none}
+    .tab{display:block!important}
+    .wrap{display:block}
+    .preview{border:0;padding:0;margin:0}
+    .scaler{width:8.5in;height:11in;margin:0}
+    .scaler .sheet{transform:none;box-shadow:none}
+    .lbl.guide{outline:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Return to Sender Labels</h1><small>White Shopping Labels · 2" × 4" · 10 per sheet</small></div>
+  <nav>
+    <button id="nbPrint" class="on" onclick="showTab('Print')">Print Labels</button>
+    <button id="nbSettings" onclick="showTab('Settings')">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= PRINT ================= -->
+  <section id="tabPrint" class="tab on">
+    <div class="wrap">
+      <div class="panel">
+        <h2>Print</h2>
+        <label class="f">Label type</label>
+        <select id="pType"></select>
+        <label class="f">How many labels</label>
+        <select id="pQty"></select>
+        <label class="f">Start at position (for partly used sheets)</label>
+        <select id="pStart"></select>
+        <div class="map" id="map"></div>
+        <div class="warn" id="qtyWarn"></div>
+        <button class="btn" onclick="doPrint(false)">🖨️ Print Labels</button>
+        <button class="btn alt" onclick="doPrint(true)">Print alignment test (plain paper)</button>
+        <div class="note" id="printNotes">
+          Printer settings: <b>Letter</b> paper, scale <b>100% / Actual size</b> (not "Fit to page"), margins <b>None</b>, and turn <b>headers and footers off</b>.<br>
+          Print the alignment test on plain paper first, hold it behind a label sheet against a light, and adjust in Settings if it's off.
+        </div>
+      </div>
+      <div class="preview">
+        <h2>Sheet Preview</h2>
+        <div class="scaler" id="scaler"><div class="sheet" id="sheet"></div></div>
+      </div>
+    </div>
+    <div class="panel" style="max-width:none;margin-top:18px" id="printNotes2">
+      <h2>How to use</h2>
+      <ul class="tips note" style="font-size:13px">
+        <li><b>Right address, but the person doesn't live here:</b> use <b>Return to Sender – Not at This Address</b> or the checkbox label with <i>Not at this address</i> marked. That's the Postal Service's own wording.</li>
+        <li><b>Wrong address (meant for a different house or box):</b> the Postal Service says not to mark it, just hand it back to the carrier or put it back in the mailbox. If you want a label anyway, use <b>Misdelivered – Wrong Address</b>.</li>
+        <li>Put the label on the <b>front, away from the address, the postage and the barcode</b>. Never cover the address.</li>
+        <li><b>Do not open</b> mail that isn't addressed to you.</li>
+        <li><b>UPS, FedEx, DHL or Amazon packages</b> go back through that carrier (call them or hand it to their driver). The Postal Service won't pick those up.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="tabSettings" class="tab">
+    <div class="wrap">
+      <div class="panel">
+        <h2>Defaults</h2>
+        <label class="f">Default label type</label>
+        <select id="sType"></select>
+        <label class="f">Default quantity</label>
+        <select id="sQty"></select>
+        <div class="chk"><input type="checkbox" id="sDate"><label for="sDate">Show "Date ____" line</label></div>
+        <div class="chk"><input type="checkbox" id="sUnopened"><label for="sUnopened">Show "UNOPENED" line</label></div>
+        <div class="chk"><input type="checkbox" id="sEdge"><label for="sEdge">Print a thin border around each label</label></div>
+        <div class="saved" id="saved1"></div>
+      </div>
+      <div class="panel">
+        <h2>Printer Alignment</h2>
+        <label class="f">Move everything left / right</label>
+        <select id="sX"></select>
+        <label class="f">Move everything up / down</label>
+        <select id="sY"></select>
+        <div class="note">Positive numbers move right or down, negative numbers move left or up. Use small steps and re-test.</div>
+        <label class="f">Sheet layout</label>
+        <select id="sLayout">
+          <option value="std">Standard 2"×4" (top 0.5", side 0.16", gap 0.19")</option>
+        </select>
+        <div class="saved" id="saved2"></div>
+      </div>
+      <div class="panel">
+        <h2>Custom Label Text</h2>
+        <div class="note" style="margin-top:0">Used by the "Custom" label type. Leave a line empty to hide it.</div>
+        <label class="f">Top (black bar)</label>
+        <input type="text" id="sC1" maxlength="24">
+        <label class="f">Main line</label>
+        <input type="text" id="sC2" maxlength="28">
+        <label class="f">Small line</label>
+        <input type="text" id="sC3" maxlength="60">
+        <div class="saved" id="saved3"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const KEY='rts_labels_settings_v1';
+const TYPES={
+  check:'Return to Sender – Checkbox Reasons',
+  notHere:'Return to Sender – Not at This Address',
+  wrong:'Misdelivered – Wrong Address',
+  noSuch:'Return to Sender – No Such Person',
+  refused:'Refused – Return to Sender',
+  custom:'Custom (from Settings)'
+};
+const DEF={type:'check',qty:10,date:true,unopened:true,edge:false,x:0,y:0,c1:'',c2:'',c3:''};
+let S=load();
+
+function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return Object.assign({},DEF)}}
+function save(id){try{localStorage.setItem(KEY,JSON.stringify(S));flash(id,'✓ Saved automatically')}catch(e){flash(id,'Could not save in this browser')}}
+function flash(id,t){const el=document.getElementById(id);if(!el)return;el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function fillSelect(el,pairs,val){el.innerHTML=pairs.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');el.value=String(val)}
+const nums=n=>Array.from({length:n},(_,i)=>[i+1,i+1]);
+const offs=[];for(let i=-20;i<=20;i+=2){const v=(i/100).toFixed(2);offs.push([v,(i>0?'+':'')+v+' in'+(i===0?' (none)':'')])}
+
+function labelHTML(t){
+  const foot=(S.unopened||S.date)?`<div class="foot"><span>${S.unopened?'UNOPENED':''}</span><span>${S.date?'DATE ______________':''}</span></div>`:'';
+  const B=txt=>`<span><i class="box"></i>${txt}</span>`;
+  if(t==='check') return `<div class="L"><div class="bar">RETURN TO SENDER</div>
+    <div class="rows">${B('Not at this address')}${B('No such person')}${B('Delivered to wrong address')}${B('Refused')}</div>${foot}</div>`;
+  const big=(a,b,c)=>`<div class="L"><div class="mid"><div class="big1">${a}</div><div class="rule"></div><div class="big2">${b}</div>${c?`<div class="sub">${c}</div>`:''}</div>${foot}</div>`;
+  if(t==='notHere') return big('RETURN TO SENDER','NOT AT THIS ADDRESS','');
+  if(t==='noSuch') return big('RETURN TO SENDER','NO SUCH PERSON','');
+  if(t==='refused') return big('REFUSED','RETURN TO SENDER','');
+  if(t==='wrong') return `<div class="L"><div class="bar">MISDELIVERED</div><div class="mid"><div class="big2" style="font-size:13.5pt">DELIVERED TO WRONG ADDRESS</div><div class="sub">PLEASE RE-DELIVER TO THE ADDRESS SHOWN</div></div>${foot}</div>`;
+  if(t==='custom'){
+    return `<div class="L">${S.c1?`<div class="bar ${S.c1.length>16?'sm':''}">${esc(S.c1)}</div>`:''}<div class="mid">${S.c2?`<div class="big2" style="white-space:normal">${esc(S.c2)}</div>`:''}${S.c3?`<div class="sub">${esc(S.c3)}</div>`:''}</div>${foot}</div>`;
+  }
+  return '';
+}
+
+let testMode=false;
+function render(){
+  const type=pType.value, qty=+pQty.value, start=+pStart.value;
+  const last=Math.min(10,start+qty-1);
+  const w=document.getElementById('qtyWarn');
+  if(start+qty-1>10){w.style.display='block';w.textContent=`Only ${last-start+1} label(s) fit from position ${start}. Print again on a new sheet for the rest.`}else w.style.display='none';
+  const top=0.5, left=0.15625, colPitch=4.1875, rowPitch=2;
+  let h='';
+  for(let i=1;i<=10;i++){
+    const r=Math.floor((i-1)/2), c=(i-1)%2;
+    const x=left+c*colPitch+(+S.x), y=top+r*rowPitch+(+S.y);
+    const on=i>=start&&i<=last;
+    const cls=testMode?'edge':(on?(S.edge?'edge':'guide'):'guide blank');
+    const inner=testMode?`<div style="display:flex;height:100%;align-items:center;justify-content:center;font:bold 14pt Arial">Label ${i}</div>`:(on?labelHTML(type):'');
+    h+=`<div class="lbl ${cls}" style="left:${x}in;top:${y}in">${inner}</div>`;
+  }
+  sheet.innerHTML=h;
+  map.innerHTML=Array.from({length:10},(_,k)=>{const i=k+1;return `<div class="${i<start?'used':(i<=last?'fill':'')}" onclick="pStart.value=${i};render()">${i}</div>`}).join('');
+  fit();
+}
+function fit(){const box=document.querySelector('.preview');const avail=box.clientWidth-34;const s=Math.min(0.7,Math.max(0.3,avail/(8.5*96)));scaler.style.setProperty('--s',s)}
+function doPrint(test){testMode=test;render();setTimeout(()=>{window.print();testMode=false;render()},50)}
+function showTab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));document.querySelectorAll('nav button').forEach(e=>e.classList.remove('on'));document.getElementById('tab'+t).classList.add('on');document.getElementById('nb'+t).classList.add('on');if(t==='Print')render()}
+
+const typePairs=Object.entries(TYPES);
+fillSelect(pType,typePairs,S.type);fillSelect(pQty,nums(10),S.qty);fillSelect(pStart,nums(10),1);
+fillSelect(sType,typePairs,S.type);fillSelect(sQty,nums(10),S.qty);
+fillSelect(sX,offs,(+S.x).toFixed(2));fillSelect(sY,offs,(+S.y).toFixed(2));
+sDate.checked=S.date;sUnopened.checked=S.unopened;sEdge.checked=S.edge;
+sC1.value=S.c1;sC2.value=S.c2;sC3.value=S.c3;
+
+[pType,pQty,pStart].forEach(e=>e.addEventListener('change',render));
+sType.addEventListener('change',()=>{S.type=sType.value;pType.value=S.type;save('saved1')});
+sQty.addEventListener('change',()=>{S.qty=+sQty.value;pQty.value=S.qty;save('saved1')});
+sDate.addEventListener('change',()=>{S.date=sDate.checked;save('saved1')});
+sUnopened.addEventListener('change',()=>{S.unopened=sUnopened.checked;save('saved1')});
+sEdge.addEventListener('change',()=>{S.edge=sEdge.checked;save('saved1')});
+sX.addEventListener('change',()=>{S.x=sX.value;save('saved2')});
+sY.addEventListener('change',()=>{S.y=sY.value;save('saved2')});
+[['c1',sC1],['c2',sC2],['c3',sC3]].forEach(([k,el])=>el.addEventListener('input',()=>{S[k]=el.value;save('saved3')}));
+window.addEventListener('resize',fit);
+render();
+</script>
+</body>
+</html>
